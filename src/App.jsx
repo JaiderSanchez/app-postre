@@ -1,14 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { productos } from './data/productos';
 import { ProductCard } from './components/ProductCard';
 import { CartButton } from './components/CartButton';
 import { CartModal } from './components/CartModal';
+import { AdminDashboard } from './components/AdminDashboard';
 
 function App() {
+  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  useEffect(() => {
+    const handlePopState = () => setCurrentPath(window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateTo = (path) => {
+    window.history.pushState({}, '', path);
+    setCurrentPath(path);
+  };
+
+  if (currentPath === '/dashboard') {
+    return <AdminDashboard onBackToStore={() => navigateTo('/')} />;
+  }
+
   const flanes = productos.filter(p => p.categoria === 'flanes');
   const postres = productos.filter(p => p.categoria === 'postres');
-  const [isCartOpen, setIsCartOpen] = useState(false);
 
   return (
     <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto font-sans relative pb-24">
@@ -40,7 +58,7 @@ function App() {
           </motion.h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {flanes.map((producto, index) => (
-              <ProductCard key={producto.id} producto={producto} index={index}/>
+              <ProductCard key={producto.id} producto={producto} index={index} />
             ))}
           </div>
         </section>
